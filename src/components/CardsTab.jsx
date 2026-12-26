@@ -40,6 +40,11 @@ export function CardsTab({game,mutate,openCard}){
     if(!confirm(`Remove card ${index+1} from this game? Other cards will be renumbered.`))return;
     mutate(g=>({...g,cards:g.cards.filter((_,i)=>i!==index),verified:g.verified.filter((_,i)=>i!==index),selected:0}));
   };
+  // Calls are cleared too: they were made against the old cards.
+  const removeAll=()=>{
+    if(!confirm(`Remove all ${game.cards.length} cards and clear the called balls? Then scan or type your new cards. Export a backup first if you might want these back.`))return;
+    mutate(g=>({...g,cards:[],verified:[],called:[],selected:0}));
+  };
   const unverified=game.verified.filter(v=>!v).length;
 
   return <>
@@ -62,7 +67,8 @@ export function CardsTab({game,mutate,openCard}){
     </section>)}
 
     <section className="panel">
-      <div className="spread"><h2>Your cards</h2><small>{unverified?`${unverified} not verified`:'All verified ✓'}</small></div>
+      <div className="spread"><h2>Your cards</h2><small>{game.cards.length===0?'None yet':unverified?`${unverified} not verified`:'All verified ✓'}</small></div>
+      {game.cards.length===0&&<p className="muted">No cards in this game. Scan a sheet or type a card above.</p>}
       <p className="muted">Mark each card verified once you've compared it to the paper. Open a card to correct numbers.</p>
       <div className="card-list">{game.cards.map((card,index)=>{const issues=cardIssues(card);return <div key={index} className="card-row">
         <button className="link" onClick={()=>openCard(index)}><b>Card {index+1}</b><small>{card[0].join(' · ')} …</small></button>
@@ -70,6 +76,7 @@ export function CardsTab({game,mutate,openCard}){
         <label className="verify-check"><input type="checkbox" checked={game.verified[index]} onChange={()=>mutate(g=>({...g,verified:g.verified.map((v,i)=>i===index?!v:v)}))}/>Verified</label>
         <button className="small ghost" onClick={()=>removeCard(index)} aria-label={`Remove card ${index+1}`}>✕</button>
       </div>})}</div>
+      {game.cards.length>0&&<div className="button-row"><button className="danger-button" onClick={removeAll}>Remove all cards</button></div>}
     </section>
   </>;
 }

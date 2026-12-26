@@ -56,7 +56,9 @@ export function TrackerTab({game,results,patterns,mutate}){
 
     {nextBall.length>0&&<section className="panel next-ball"><h2>Wins on the next ball</h2><p className="muted">Calling any of these completes a bingo on at least one card.</p><div className="chips">{nextBall.map(({number:n,cards})=><button key={n} className="chip" onClick={()=>select(cards[0])}><b>{callLabel(n)}</b><small>card {cards.map(c=>c+1).join(', ')}</small></button>)}</div></section>}
 
-    <section className="panel"><h2>Closest to {game.requiredPatterns===2?'double ':''}bingo</h2><p className="muted">Distance = unique numbers needed to finish {game.requiredPatterns===2?'any two enabled patterns':'any enabled pattern'}.</p><div className="rank-grid">{results.map(r=><button key={r.index} className={`rank ${r.index===game.selected?'selected':''} ${r.win?'won':''}`} onClick={()=>select(r.index)}><small>Card {r.index+1}{game.verified[r.index]?' ✓':''}</small><b>{r.win?'✓':r.best?.missing.length??'—'}</b><small>{r.win?'BINGO':r.best?'away':'No pair'}</small>{r.complete.length>0&&<em>{r.complete.length} done</em>}</button>)}</div></section>
+    {game.cards.length===0&&<section className="panel"><h2>No cards yet</h2><p className="muted">Open the Cards tab to scan a sheet or type your cards in.</p></section>}
+
+    {game.cards.length>0&&<section className="panel"><h2>Closest to {game.requiredPatterns===2?'double ':''}bingo</h2><p className="muted">Distance = unique numbers needed to finish {game.requiredPatterns===2?'any two enabled patterns':'any enabled pattern'}.</p><div className="rank-grid">{results.map(r=><button key={r.index} className={`rank ${r.index===game.selected?'selected':''} ${r.win?'won':''}`} onClick={()=>select(r.index)}><small>Card {r.index+1}{game.verified[r.index]?' ✓':''}</small><b>{r.win?'✓':r.best?.missing.length??'—'}</b><small>{r.win?'BINGO':r.best?'away':'No pair'}</small>{r.complete.length>0&&<em>{r.complete.length} done</em>}</button>)}</div></section>}
 
     <CardView key={current?.index} current={current} game={game} patterns={patterns} mutate={mutate}/>
   </>;
